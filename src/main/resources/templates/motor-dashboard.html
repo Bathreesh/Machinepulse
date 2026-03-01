@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MachinePulse – Motor Health</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card: rgba(26, 29, 39, 0.7);
+            --accent: #10b981;
+            --accent-light: #34d399;
+            --text: #e4e6ef;
+            --muted: #8b8fa3;
+            --border: rgba(42, 46, 63, 0.5);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 17, 23, 0.8);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            text-decoration: none;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-unit {
+            font-size: 1rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .stat-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 100px;
+            display: inline-block;
+        }
+
+        .status-ok {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-light);
+        }
+
+        .status-alert {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .chart-container {
+            grid-column: span 2;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            height: 400px;
+        }
+
+        .controls-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 1.5rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .history-table th {
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table td {
+            padding: 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <a href="/" class="logo">Machine<span>Pulse</span></a>
+        <nav>
+            <a href="/" class="nav-link">← Back to Hub</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">Motor Health Monitoring</h1>
+            <p style="color: var(--muted);">Real-time Current, Voltage, and Power diagnostics for Industrial DC Motors.
+            </p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-label">Bus Voltage</div>
+                <div class="stat-value"><span id="val-voltage">0.0</span> <span class="stat-unit">V</span></div>
+                <div id="status-voltage" class="stat-status status-ok">STABLE</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Current Draw</div>
+                <div class="stat-value"><span id="val-current">0.00</span> <span class="stat-unit">A</span></div>
+                <div id="status-current" class="stat-status status-ok">NORMAL</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Power Consumption</div>
+                <div class="stat-value"><span id="val-power">0.0</span> <span class="stat-unit">W</span></div>
+                <div class="stat-status status-ok">OPTIMAL</div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="motorChart"></canvas>
+            </div>
+
+            <div class="controls-card">
+                <h3 style="margin-bottom: 1.5rem;">Alert Thresholds</h3>
+                <div class="control-group">
+                    <label class="control-label">Current Limit: <span id="label-threshold">2.5</span> A</label>
+                    <input type="range" id="slider-threshold" min="0.5" max="5.0" step="0.1" value="2.5">
+                    <p style="font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem;">Triggers OVERLOAD alert if
+                        current exceeds this value.</p>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Voltage Limit: <span id="label-volt-threshold">22.0</span> V</label>
+                    <input type="range" id="slider-volt-threshold" min="20.0" max="25.0" step="0.5" value="22.0">
+                    <p style="font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem;">Triggers UNDERVOLTAGE alert
+                        if
+                        voltage falls below this value.</p>
+                </div>
+
+                <div
+                    style="margin-top: 2rem; padding: 1rem; background: rgba(16, 185, 129, 0.05); border-radius: 12px; border: 1px dashed var(--accent);">
+                    <h4 style="font-size: 0.85rem; color: var(--accent-light); margin-bottom: 0.5rem;">System Health
+                    </h4>
+                    <p style="font-size: 0.8rem; color: var(--muted);">Voltage monitoring ensures the 25V adapter is
+                        operating within safety margins.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-card">
+            <h3 style="margin-bottom: 1rem;">Recent Telemetry Log</h3>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Voltage (V)</th>
+                        <th>Current (A)</th>
+                        <th>Power (W)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <!-- Data rows injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let motorChart;
+        const historyLimit = 50;
+        let chartData = {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Current (A)',
+                    data: [],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Voltage (V)',
+                    data: [],
+                    borderColor: '#6c63ff',
+                    backgroundColor: 'transparent',
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    yAxisID: 'y1'
+                }
+            ]
+        };
+
+        function initChart() {
+            const ctx = document.getElementById('motorChart').getContext('2d');
+            motorChart = new Chart(ctx, {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { display: false },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Amps', color: '#10b981' },
+                            grid: { color: 'rgba(255,255,255,0.05)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Volts', color: '#6c63ff' },
+                            grid: { drawOnChartArea: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e4e6ef', font: { family: 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        async function updateDashboard() {
+            try {
+                const response = await fetch('/api/motor');
+                const data = await response.json();
+
+                document.getElementById('val-voltage').innerText = data.voltage.toFixed(1);
+                document.getElementById('val-current').innerText = data.current.toFixed(2);
+                document.getElementById('val-power').innerText = data.power.toFixed(1);
+
+                const currentStatus = document.getElementById('status-current');
+                currentStatus.innerText = data.status === 'OVERLOAD' ? 'OVERLOAD' : 'NORMAL';
+                currentStatus.className = 'stat-status ' + (data.status === 'OVERLOAD' ? 'status-alert' : 'status-ok');
+
+                const voltStatus = document.getElementById('status-voltage');
+                const voltLimit = parseFloat(document.getElementById('slider-volt-threshold').value);
+                voltStatus.innerText = data.voltage < voltLimit ? 'LOW VOLTAGE' : 'STABLE';
+                voltStatus.className = 'stat-status ' + (data.voltage < voltLimit ? 'status-warning' : 'status-ok');
+
+                // Update chart
+                const timeStr = new Date(data.timestamp).toLocaleTimeString();
+                chartData.labels.push(timeStr);
+                chartData.datasets[0].data.push(data.current);
+                chartData.datasets[1].data.push(data.voltage);
+
+                if (chartData.labels.length > historyLimit) {
+                    chartData.labels.shift();
+                    chartData.datasets[0].data.shift();
+                    chartData.datasets[1].data.shift();
+                }
+                motorChart.update('none');
+
+                // Update table via history API every 5 seconds to reduce DOM load
+                if (Date.now() % 5000 < 1000) {
+                    updateHistoryTable();
+                }
+
+            } catch (err) {
+                console.error("Fetch error:", err);
+            }
+        }
+
+        async function updateHistoryTable() {
+            const response = await fetch('/api/motor/history');
+            const history = await response.json();
+            const body = document.getElementById('history-body');
+            body.innerHTML = history.reverse().slice(0, 10).map(row => `
+                <tr>
+                    <td>${new Date(row.timestamp).toLocaleTimeString()}</td>
+                    <td>${row.voltage.toFixed(1)}</td>
+                    <td>${row.current.toFixed(2)}</td>
+                    <td>${row.power.toFixed(1)}</td>
+                    <td><span class="stat-status ${row.status === 'OK' ? 'status-ok' : (row.status === 'OVERLOAD' ? 'status-alert' : 'status-warning')}">${row.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Threshold control
+        const slider = document.getElementById('slider-threshold');
+        const label = document.getElementById('label-threshold');
+
+        slider.addEventListener('input', (e) => {
+            label.innerText = e.target.value;
+        });
+
+        slider.addEventListener('change', async (e) => {
+            await fetch('/api/motor/threshold', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ threshold: parseFloat(e.target.value) })
+            });
+        });
+
+        // Voltage Threshold control
+        const voltSlider = document.getElementById('slider-volt-threshold');
+        const voltLabel = document.getElementById('label-volt-threshold');
+
+        voltSlider.addEventListener('input', (e) => {
+            voltLabel.innerText = e.target.value;
+        });
+
+        voltSlider.addEventListener('change', async (e) => {
+            await fetch('/api/motor/voltage-threshold', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ threshold: parseFloat(e.target.value) })
+            });
+        });
+
+        // Initialize
+        initChart();
+        setInterval(updateDashboard, 1000);
+        updateHistoryTable();
+
+        // Load initial thresholds
+        fetch('/api/motor/threshold').then(r => r.json()).then(d => {
+            slider.value = d.threshold;
+            label.innerText = d.threshold;
+        });
+
+        fetch('/api/motor/voltage-threshold').then(r => r.json()).then(d => {
+            voltSlider.value = d.threshold;
+            voltLabel.innerText = d.threshold;
+        });
+
+    </script>
+</body>
+
+</html>

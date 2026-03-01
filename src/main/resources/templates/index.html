@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MachinePulse – Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card: rgba(26, 29, 39, 0.7);
+            --accent: #6c63ff;
+            --accent-light: #c084fc;
+            --text: #e4e6ef;
+            --muted: #8b8fa3;
+            --border: rgba(42, 46, 63, 0.5);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            background: radial-gradient(circle at center, rgba(108, 99, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .hero-badge {
+            background: var(--glass);
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        .dash-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .dash-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 2rem 2.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            text-decoration: none;
+            color: var(--text);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-width: 240px;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 30px -10px rgba(108, 99, 255, 0.35);
+        }
+
+        .dash-card.temp:hover {
+            border-color: var(--amber);
+            box-shadow: 0 12px 30px -10px rgba(245, 158, 11, 0.35);
+        }
+
+        .dash-card.motor:hover {
+            border-color: #10b981;
+            box-shadow: 0 12px 30px -10px rgba(16, 185, 129, 0.35);
+        }
+
+        .dash-icon {
+            font-size: 2.5rem;
+        }
+
+        .dash-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .dash-card p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+
+        section {
+            margin-bottom: 5rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.8rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .info-card h3 {
+            margin-bottom: 0.75rem;
+            color: var(--accent-light);
+            font-size: 1.2rem;
+        }
+
+        .info-card p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.6rem;
+            color: var(--accent-light);
+        }
+
+        .tech-tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .tech-tag {
+            background: rgba(108, 99, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent-light);
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero">
+        <div class="hero-badge">Predictive Maintenance Ecosystem</div>
+        <h1>MachinePulse</h1>
+        <p>Hybrid Edge‑Cloud System for real‑time vibration &amp; temperature monitoring with industrial anomaly
+            detection.</p>
+
+        <div class="dash-links">
+            <a href="/vibration-dashboard" class="dash-card">
+                <span class="dash-icon">📈</span>
+                <h3>Vibration Dashboard</h3>
+                <p>RMS, Peak &amp; Crest Factor analysis from ADXL345 / MPU6050 sensors</p>
+            </a>
+            <a href="/temperature-dashboard" class="dash-card temp">
+                <span class="dash-icon">🌡</span>
+                <h3>Temperature Dashboard</h3>
+                <p>DHT22 &amp; DS18B20 live temperature &amp; humidity monitoring</p>
+            </a>
+            <a href="/motor-dashboard" class="dash-card motor">
+                <span class="dash-icon">⚡</span>
+                <h3>Motor Dash</h3>
+                <p>Real-time current (A), voltage (V) and power (W) metrics for DC Motor</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <section>
+            <h2 class="section-title">System Architecture</h2>
+            <div class="grid">
+                <div class="info-card"><span class="badge">Edge Layer</span>
+                    <h3>ESP32 / Arduino</h3>
+                    <p>High-speed telemetry with MPU6050 accelerometer and DHT22/DS18B20 sensors. On-board processing
+                        computes RMS, Peak, and Crest Factor in 2-second windows.</p>
+                </div>
+                <div class="info-card"><span class="badge">Cloud Engine</span>
+                    <h3>Spring Boot 3</h3>
+                    <p>Robust Java backend with REST APIs, simulated data generation, and configurable thresholds for
+                        real-time anomaly detection.</p>
+                </div>
+                <div class="info-card"><span class="badge">Visualization</span>
+                    <h3>Chart.js Dashboard</h3>
+                    <p>Premium dark-mode dashboards with live charts, alert panels, threshold sliders, and historical
+                        log tables.</p>
+                </div>
+            </div>
+        </section>
+
+        <section style="text-align:center;">
+            <h2 class="section-title" style="margin-left:auto;margin-right:auto;">Technology Stack</h2>
+            <div class="tech-tags">
+                <span class="tech-tag">Java 17+</span>
+                <span class="tech-tag">Spring Boot 3</span>
+                <span class="tech-tag">Thymeleaf</span>
+                <span class="tech-tag">Chart.js</span>
+                <span class="tech-tag">H2 Database</span>
+                <span class="tech-tag">Arduino / C++</span>
+                <span class="tech-tag">ESP32</span>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>MachinePulse &copy; 2026 — Hybrid Edge-Cloud Predictive Maintenance</p>
+    </footer>
+</body>
+
+</html>
